@@ -13,7 +13,6 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.window.WindowDraggableArea
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -31,17 +30,14 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.*
-import androidx.compose.ui.awt.SwingPanel
+import kotlin_app_echo.composeapp.generated.resources.Res
+import kotlin_app_echo.composeapp.generated.resources.bb
+import org.jetbrains.compose.resources.painterResource
 import javafx.application.Platform
-import javafx.embed.swing.JFXPanel
-import javafx.scene.Scene
-import javafx.scene.web.WebView
 import org.json.JSONObject
-import java.awt.BorderLayout
 import java.io.File
 import java.net.URL
 import javax.imageio.ImageIO
-import javax.swing.JPanel
 
 /* ---------- DYNAMIC THEME HELPERS ---------- */
 @Composable
@@ -104,65 +100,17 @@ fun main() = application {
     LaunchedEffect(Unit) { try { Platform.startup {} } catch (_: Exception) {} }
     val windowState = rememberWindowState(size = DpSize(1000.dp, 700.dp), position = WindowPosition(Alignment.Center))
 
-    Window(onCloseRequest = ::exitApplication, state = windowState, title = "ECHO_OS", undecorated = true) {
+    Window(onCloseRequest = ::exitApplication, state = windowState, title = "ECHO_OS", undecorated = false) {
         val theme = getThemeColors()
+        LaunchedEffect(Unit) {
+            // Force center on first open.
+            window.setLocationRelativeTo(null)
+        }
         Surface(modifier = Modifier.fillMaxSize(), color = theme.bg) {
             MaterialTheme(colorScheme = if(isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
-                Column {
-                    WindowDraggableArea { TitleBar(windowState, theme) { exitApplication() } }
-                    Box(modifier = Modifier.weight(1f)) { App(theme) }
-                }
+                App(theme)
             }
         }
-    }
-}
-
-/* ---------- TITLE BAR ---------- */
-@Composable
-fun TitleBar(windowState: WindowState, theme: ThemePalette, onClose: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(40.dp)
-            // Change theme.bg to Transparent or a faded version
-            .background(Color.Transparent)
-            .padding(horizontal = 16.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxSize(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(Color.Red))
-                Spacer(Modifier.width(12.dp))
-                Text(
-                    "ECHO-APP",
-                    style = TextStyle(
-                        color = theme.text.copy(0.5f),
-                        fontSize = 11.sp,
-                        fontFamily = FontFamily.Monospace
-                    )
-                )
-            }
-            Row {
-                TitleBarButton("—", theme) { windowState.isMinimized = true }
-                TitleBarButton("▢", theme) {
-                    windowState.placement = if (windowState.placement == WindowPlacement.Maximized)
-                        WindowPlacement.Floating else WindowPlacement.Maximized
-                }
-                TitleBarButton("✕", theme, true) { onClose() }
-            }
-        }
-    }
-}
-
-@Composable
-fun TitleBarButton(text: String, theme: ThemePalette, isClose: Boolean = false, onClick: () -> Unit) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isHovered by interactionSource.collectIsHoveredAsState()
-    Box(modifier = Modifier.size(32.dp).clickable(onClick = onClick).hoverable(interactionSource), contentAlignment = Alignment.Center) {
-        Text(text, style = TextStyle(color = if (isClose && isHovered) Color.Red else theme.text, fontSize = 14.sp))
     }
 }
 
@@ -238,7 +186,6 @@ fun MainUI(
     onLogout: () -> Unit,
     onNextClick: () -> Unit
 ) {
-    var webUrl by remember { mutableStateOf("https://bharathappstudio.github.io/Echo-Web/") }
     var emailInput by remember { mutableStateOf("") }
 
     Box(modifier = Modifier.fillMaxSize().background(theme.bg)) {
@@ -258,7 +205,7 @@ fun MainUI(
                     if (!loggedIn) {
                         LoginView(theme, emailInput, { emailInput = it },
                             onGoogle = { authClient.signIn() }, // Uses the passed client
-                            onGithub = { webUrl = "https://echob.framer.ai" },
+                            onGithub = {},
                             onContinue = {
                                 if (emailInput.isNotBlank()) {
                                     val n = emailInput.substringBefore("@")
@@ -281,7 +228,7 @@ fun MainUI(
             }
             Spacer(Modifier.width(20.dp))
             Box(modifier = Modifier.weight(1f).fillMaxHeight().border(1.dp, theme.border, RoundedCornerShape(16.dp)).clip(RoundedCornerShape(16.dp)).background(theme.surface)) {
-                DesktopWebView(webUrl)
+                MainImageView()
             }
         }
     }
@@ -354,17 +301,11 @@ fun NothingButton(text: String, isPrimary: Boolean, theme: ThemePalette, onClick
 }
 
 @Composable
-fun DesktopWebView(url: String) {
-    val jfxPanel = remember { JFXPanel() }
-    LaunchedEffect(url) {} // Trigger for future needs
-    SwingPanel(modifier = Modifier.fillMaxSize(), factory = {
-        JPanel(BorderLayout()).apply {
-            add(jfxPanel, BorderLayout.CENTER)
-            Platform.runLater {
-                val wv = WebView()
-                jfxPanel.scene = Scene(wv)
-                wv.engine.load(url)
-            }
-        }
-    })
+fun MainImageView() {
+    Image(
+        painter = painterResource(Res.drawable.bb),
+        contentDescription = "Main background image",
+        modifier = Modifier.fillMaxSize(),
+        contentScale = ContentScale.Crop
+    )
 }

@@ -30,9 +30,14 @@ kotlin {
                 implementation(compose.desktop.currentOs)
                 implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.9.0")
 
-                /* ---------- JavaFX (Strict Linux Only) ---------- */
+                /* ---------- JavaFX (OS-specific classifier) ---------- */
                 val javafxVersion = "17.0.10"
-                val targetOs = "linux"
+                val osName = System.getProperty("os.name").lowercase()
+                val targetOs = when {
+                    osName.contains("mac") -> "mac"
+                    osName.contains("win") -> "win"
+                    else -> "linux"
+                }
 
                 implementation("org.openjfx:javafx-base:$javafxVersion:$targetOs")
                 implementation("org.openjfx:javafx-graphics:$javafxVersion:$targetOs")
@@ -57,8 +62,13 @@ compose.desktop {
         )
 
         nativeDistributions {
-            // FIXED: Removed .Rpm to avoid Ubuntu build errors
-            targetFormats(TargetFormat.Deb)
+            val osName = System.getProperty("os.name").lowercase()
+            val targetFormats = when {
+                osName.contains("mac") -> listOf(TargetFormat.Dmg)
+                osName.contains("win") -> listOf(TargetFormat.Msi, TargetFormat.Exe)
+                else -> listOf(TargetFormat.Deb)
+            }
+            targetFormats(*targetFormats.toTypedArray())
 
             packageName = "EchoChatBot"
             packageVersion = "1.0.0"
@@ -85,6 +95,13 @@ compose.desktop {
                 debMaintainer = "admin@echo.org"
 
                 val icon = project.file("src/jvmMain/resources/icon.png")
+                if (icon.exists()) {
+                    iconFile.set(icon)
+                }
+            }
+
+            macOS {
+                val icon = project.file("src/jvmMain/resources/icon.icns")
                 if (icon.exists()) {
                     iconFile.set(icon)
                 }
