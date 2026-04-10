@@ -21,27 +21,17 @@ Rebuild the JAR
   ```shell
   ./gradlew :composeApp:packageUberJar
   ```
-  Locate jpackage and run it directly
+   ///Users/bharathv/Desktop/jar file okey ?
+
+Rebuild the.bmg
   ```shell
-  /usr/lib/jvm/java-17-openjdk-amd64/bin/jpackage \
-  --input ~/Desktop/EchoBuild \
-  --main-jar EchoChatBot-linux-x64-1.0.0.jar \
+  jpackage \
+  --input /Users/bharathv/Desktop/ \
+  --dest /Users/bharathv/Desktop/Output \
+  --main-jar EchoChatBot-macos-x64-1.0.0.jar \
   --main-class org.echo.project.MainKt \
-  --type deb \
-  --name echochatbot \
-  --app-version 1.0.0 \
-  --vendor "EchoStudio" \
-  --linux-shortcut \
-  --linux-menu-group "Utility" \
-  --dest ~/Desktop/EchoBuild/output
-  ```
-  on macOS/Linux
-  ```shell
-  sudo dpkg -i ~/Desktop/EchoBuild/output/echochatbot_1.0.0-1_amd64.deb
-  ```
-
-
-
----
+  --name "EchoChatBot" \
+  --type dmg \
+  --verbose
 
 Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html)…
